@@ -17,37 +17,32 @@ namespace WeatherBotDomain.Services
         /// Retrieve city coordinates by it own name
         /// </summary>
         /// <returns>false if city does not exist, otherwise true and city coordinates</returns>
-        public Result<Coordinates> TryResolve(string cityName)
+        public Coordinates? TryResolve(string cityName)
         {
             var dbRecord = _dbContext.Cities.FirstOrDefault(x => x.Name == cityName);
 
             if (dbRecord is null)
             {
-                return Result<Coordinates>.Failure();
+                return null;
             }
 
             var coordinates = new Coordinates(dbRecord.Latitude, dbRecord.Longitude);
-            return new Result<Coordinates>(coordinates);
+            return coordinates;
         }
 
-        public Result<long> GetCityIdByName(string cityName)
+        public long? GetCityIdByName(string cityName)
         {
             var dbRecord = _dbContext.Cities.FirstOrDefault(x => x.Name == cityName);
 
             if (dbRecord is null)
-                return Result<long>.Failure();
+                return null;
 
-            return new Result<long>(dbRecord.Id);
+            return dbRecord.Id;
         }
 
-        public Result<City> GetCityById(long cityId)
+        public City? GetCityById(long cityId)
         {
-            var dbRecord = _dbContext.Cities.FirstOrDefault(x => x.Id == cityId);
-
-            if (dbRecord is null)
-                return Result<City>.Failure();
-
-            return new Result<City>(dbRecord);
+            return _dbContext.Cities.FirstOrDefault(x => x.Id == cityId);
         }
     }
 }

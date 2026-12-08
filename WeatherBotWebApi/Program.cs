@@ -1,4 +1,5 @@
 using BotInfrastructure;
+using BotInfrastructure.Abstractions;
 using BotInfrastructure.Database;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
@@ -25,10 +26,14 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                 .AddSingleton<ICommand, DaytimeCommand>()
                 .AddSingleton<ICommand, WeeklyCommand>()
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
-                .AddSingleton<IInfrastructureCommand, HelpCommand>()
+                .AddSingleton<ICommand, SetTimeCommand>()
+                .AddSingleton<IHelpCommand, HelpCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
+                .AddSingleton<IJobController, JobController>()
+                .AddSingleton<IBot, TelegramBot>()
+                .AddSingleton<TelegramBot>()
                 .AddSingleton(new BotToken(builder.Configuration["Bot:Token"]))
                 .AddLogging(builder => builder.AddConsole())
                 .AddSingleton(s =>
@@ -50,7 +55,7 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                         ForwardedHeaders.XForwardedFor |
                         ForwardedHeaders.XForwardedProto;
                 })
-                .AddSingleton<TelegramBot>();
+                .AddHostedService<JobRunner>();
 
 var app = builder.Build();
 
@@ -67,7 +72,7 @@ var bot = app.Services.GetRequiredService<TelegramBot>();
 
 app.MapPost("/webhook", async (Update u) =>
     {
-        await bot.ReceiveAsync(u);
+       await bot.ReceiveAsync(u);
     }
 );
 

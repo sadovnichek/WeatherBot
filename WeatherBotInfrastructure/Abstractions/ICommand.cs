@@ -1,4 +1,4 @@
-﻿namespace BotInfrastructure
+﻿namespace BotInfrastructure.Abstractions
 {
     public interface ICommand
     {

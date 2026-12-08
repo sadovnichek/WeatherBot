@@ -8,6 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using WeatherBotDomain.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using BotInfrastructure.Extensions;
+using BotInfrastructure.Abstractions;
+using Microsoft.Extensions.Hosting;
 
 namespace ConsoleUI
 {
@@ -17,7 +20,9 @@ namespace ConsoleUI
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
 
-            var services = new ServiceCollection()
+            var builder = Host.CreateApplicationBuilder();
+
+            builder.Services
                 .AddSingleton<IWeatherService, WeatherService>()
                 .AddSingleton<IPrecipitationService, PrecipitationService>()
                 .AddSingleton<IWeatherApiClient, WeatherApiClient>()
@@ -30,10 +35,14 @@ namespace ConsoleUI
                 .AddSingleton<ICommand, DaytimeCommand>()
                 .AddSingleton<ICommand, WeeklyCommand>()
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
-                .AddSingleton<IInfrastructureCommand, HelpCommand>()
+                .AddSingleton<ICommand, SetTimeCommand>()
+                .AddSingleton<IHelpCommand, HelpCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
+                .AddSingleton<IJobController, JobController>()
+                .AddSingleton<IBot, DummyBot>()
+                .AddSingleton<DummyBot>()
                 .AddLogging(builder => builder.AddConsole())
                 .AddSingleton(s =>
                 {
@@ -48,20 +57,28 @@ namespace ConsoleUI
                     var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WeatherBotStorage", "wb.db");
                     options.UseSqlite($"Data Source = {path}");
                 })
+                .AddHostedService<JobRunner>()
                 .BuildServiceProvider();
 
-            var handler = services.GetService<ICommandHandler>();
-            handler.TryGetCommand("/today", out var command);
-            var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
+            var app = builder.Build();
+            await app.RunAsync();
 
-            var reply = await command.Execute(userInfo, []);
+            var bot = app.Services.GetRequiredService<DummyBot>();
 
-            while (reply != null)
-            {
-                var text = reply.BuildMessage();
-                Console.WriteLine(text);
-                reply = reply.Next;
-            }
+            //var handler = app.Services.GetRequiredService<ICommandHandler>();
+            //handler.TryGetCommand("/setTime", out var command);
+            //var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
+
+            //var reply = await command.Execute(userInfo, ["today", "21:05"]); // add the same record?
+            // // setTime today args? 7:30
+            // // setTime tomorrow 19:30
+            // // setTime weekly 19:30
+            //while (reply != null)
+            //{
+            //    var text = reply.BuildMessage();
+            //    Console.WriteLine(text);
+            //    reply = reply.Next;
+            //}
         }
     }
 }

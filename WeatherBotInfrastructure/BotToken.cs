@@ -1,4 +1,4 @@
 ﻿namespace BotInfrastructure
 {
-    public record BotToken(string token);
+    public record BotToken(string Token);
 }

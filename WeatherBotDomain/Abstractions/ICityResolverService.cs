@@ -5,10 +5,10 @@ namespace WeatherBotDomain.Abstractions
 {
     public interface ICityResolverService
     {
-        Result<Coordinates> TryResolve(string cityName);
+        Coordinates? TryResolve(string cityName);
 
-        Result<long> GetCityIdByName(string cityName);
+        long? GetCityIdByName(string cityName);
 
-        Result<City> GetCityById(long cityId);
+        City? GetCityById(long cityId);
     }
 }

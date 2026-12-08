@@ -1,10 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using BotInfrastructure.Abstractions;
+using BotInfrastructure.Extensions;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 
 namespace BotInfrastructure
 {
-    public class TelegramBot
+    public class TelegramBot : IBot
     {
         private readonly TelegramBotClient _bot;
         private readonly ICommandHandler _commandHandler;
@@ -14,7 +16,7 @@ namespace BotInfrastructure
             BotToken botToken,
             ILogger<TelegramBot> logger)
         {
-            _bot = new TelegramBotClient(botToken.token);
+            _bot = new TelegramBotClient(botToken.Token);
             _commandHandler = commandHandler;
             _logger = logger;
         }
@@ -32,27 +34,9 @@ namespace BotInfrastructure
                     var command = messageTextTokens[0];
                     var args = messageTextTokens.Skip(1).ToArray();
                     var chatId = update.Message.Chat.Id;
+                    var messageTime = update.Message.Date.ToUnixEpoch();
 
-                    if (!_commandHandler.TryGetCommand(command, out var instance))
-                    {
-                        await SendMessage(chatId, "Неизвестная команда");
-                        return;
-                    }
-
-                    var userInfo = new UserInfo() 
-                    { 
-                        ChatId = chatId, 
-                        LastMessageTimeUtc = update.Message.Date.ToUnixEpoch() 
-                    };
-
-                    var reply = await instance.Execute(userInfo, args);
-                 
-                    while (reply != null)
-                    {
-                        var text = reply.BuildMessage();
-                        await SendMessage(chatId, text);
-                        reply = reply.Next;
-                    }
+                    await PerformCommand(command, args, chatId, messageTime);
 
                     _logger.LogDebug("Username:{username}\nName:{name}\nRequest:{request}\nTime UTC:{time}\n",
                         update.Message.Chat.Username,
@@ -67,7 +51,32 @@ namespace BotInfrastructure
                     ex.Message,
                     ex.StackTrace);
 
-                await SendMessage(update.Message.Chat.Id, PlainReply.OnError().BuildMessage());
+                if (update != null && update.Message != null)
+                    await SendMessage(update.Message.Chat.Id, PlainReply.OnError().BuildMessage());
+            }
+        }
+
+        public async Task PerformCommand(string command, string[] args, long chatId, long messageTime)
+        {
+            if (!_commandHandler.TryGetCommand(command, out var instance))
+            {
+                await SendMessage(chatId, "Неизвестная команда");
+                return;
+            }
+
+            var userInfo = new UserInfo()
+            {
+                ChatId = chatId,
+                LastMessageTimeUtc = messageTime
+            };
+
+            var reply = await instance.Execute(userInfo, args);
+
+            while (reply != null)
+            {
+                var text = reply.BuildMessage();
+                await SendMessage(chatId, text);
+                reply = reply.Next;
             }
         }
 

@@ -1,5 +1,5 @@
-﻿using BotInfrastructure;
-using BotInfrastructure.Database;
+﻿using BotInfrastructure.Database;
+using BotInfrastructure.Extensions;
 using Microsoft.Extensions.Logging;
 using WeatherBotDomain.Abstractions;
 
@@ -67,16 +67,6 @@ namespace WeatherBotDomain.Services
             return _dbContext.Users.Any(u => u.ChatId == chatId);
         }
 
-        //public User CreateOrUpdate(long chatId, long lastQueryTime)
-        //{
-        //    if (!UserExists(chatId))
-        //    {
-        //        return CreateUser(chatId, lastQueryTime);
-        //    }
-
-        //    return UpdateUserLastQueryTime(chatId, lastQueryTime);
-        //}
-
         public void CreateIfNotExists(long chatId)
         {
             if (!UserExists(chatId))
@@ -88,6 +78,11 @@ namespace WeatherBotDomain.Services
         public IEnumerable<User> GetAllUsers()
         {
             return _dbContext.Users;
+        }
+
+        public User? GetUser(long userId)
+        {
+            return _dbContext.Users.FirstOrDefault(u => u.Id == userId);
         }
     }
 }

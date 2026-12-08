@@ -26,20 +26,20 @@ namespace WeatherBotDomain.Abstractions
         {
             if (args.Length != 1)
             {
-                if (user.DefaultCityId.HasValue)
+                if (user.DefaultCityId != null)
                 {
                     var cityRequestResult = _cityResolverService.GetCityById(user.DefaultCityId.Value);
-                    if (cityRequestResult.Success)
+                    if (cityRequestResult != null)
                     {
                         message = default;
-                        coordinates = new Coordinates(cityRequestResult.Value.Latitude, cityRequestResult.Value.Longitude);
+                        coordinates = new Coordinates(cityRequestResult.Latitude, cityRequestResult.Longitude);
                         return true;
                     }
                     else
                     {
                         _logger.LogError("User {userId} has default city Id {cityId} that incorrect",
                             user.Id,
-                            cityRequestResult.Value.Id);
+                            user.DefaultCityId);
                     }
                 }
                 message = $"Укажите город, например: /today Москва";
@@ -48,7 +48,7 @@ namespace WeatherBotDomain.Abstractions
             }
 
             var resolveResult = _cityResolverService.TryResolve(args[0]);
-            if (!resolveResult.Success)
+            if (resolveResult == null)
             {
                 message = "Не удалось определить город";
                 coordinates = default;

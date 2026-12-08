@@ -1,4 +1,4 @@
-﻿using BotInfrastructure;
+﻿using BotInfrastructure.Abstractions;
 using System.Text;
 using WeatherBotDomain.Entities;
 

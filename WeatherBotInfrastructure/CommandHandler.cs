@@ -1,12 +1,7 @@
-﻿namespace BotInfrastructure
+﻿using BotInfrastructure.Abstractions;
+
+namespace BotInfrastructure
 {
-    public interface ICommandHandler
-    {
-        bool TryGetCommand(string name, out ICommand command);
-
-        IEnumerable<ICommand> GetAllCommands();
-    }
-
     public class CommandHandler : ICommandHandler
     {
         private Dictionary<string, ICommand> _commands;
@@ -17,7 +12,7 @@
         }
 
         public CommandHandler(IEnumerable<ICommand> commands,
-            IInfrastructureCommand helpCommand) : this(commands)
+            IHelpCommand helpCommand) : this(commands)
         {
             _commands.Add(helpCommand.Name, helpCommand);
         }

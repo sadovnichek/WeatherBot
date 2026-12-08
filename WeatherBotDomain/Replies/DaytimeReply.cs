@@ -1,4 +1,4 @@
-﻿using BotInfrastructure;
+﻿using BotInfrastructure.Abstractions;
 using WeatherBotDomain.Entities;
 
 namespace WeatherBotDomain.Replies

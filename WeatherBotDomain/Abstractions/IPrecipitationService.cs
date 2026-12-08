@@ -1,4 +1,4 @@
-﻿using BotInfrastructure;
+﻿using BotInfrastructure.Abstractions;
 
 namespace WeatherBotDomain.Abstractions
 {

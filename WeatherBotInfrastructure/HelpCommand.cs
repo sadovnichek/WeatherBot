@@ -1,11 +1,8 @@
-﻿namespace BotInfrastructure
+﻿using BotInfrastructure.Abstractions;
+
+namespace BotInfrastructure
 {
-    public interface IInfrastructureCommand : ICommand
-    {
-
-    }
-
-    public class HelpCommand : IInfrastructureCommand
+    public class HelpCommand : IHelpCommand
     {
         private readonly IEnumerable<ICommand> _commands;
 
@@ -20,7 +17,7 @@
 
         public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
         {
-            return new PlainReply(GetHelp());
+            return await Task.Run(() => new PlainReply(GetHelp()));
         }
 
         private string GetHelp()

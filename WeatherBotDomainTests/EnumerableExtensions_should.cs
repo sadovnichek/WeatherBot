@@ -1,4 +1,4 @@
-﻿using BotInfrastructure;
+﻿using BotInfrastructure.Extensions;
 using WeatherBotDomain;
 
 namespace WeatherBotDomainTests

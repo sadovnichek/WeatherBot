@@ -1,0 +1,149 @@
+﻿using BotInfrastructure;
+using BotInfrastructure.Abstractions;
+using BotInfrastructure.Database;
+using BotInfrastructure.Extensions;
+using Microsoft.Extensions.Hosting;
+using System.Text.RegularExpressions;
+using WeatherBotDomain.Abstractions;
+
+namespace WeatherBotDomain.Commands
+{
+    public interface IJobController
+    {
+        Task AddJobAsync(long userId, string commandName, DateTime nextScheduledExecution);
+    }
+
+    public class JobRunner : IHostedService, IDisposable
+    {
+        private readonly IBot _bot;
+        private readonly AppDbContext _dbContext;
+        private readonly IUserService _userService;
+        private Timer? _timer;
+
+        public JobRunner(IBot bot,
+            AppDbContext dbContext,
+            IUserService userService)
+        {
+            _bot = bot;
+            _dbContext = dbContext;
+            _userService = userService;
+        }
+
+        public void Dispose()
+        {
+            _timer?.Dispose();
+        }
+
+        public Task StartAsync(CancellationToken cancellationToken)
+        {
+            _timer = new Timer(async (x) => await Run(x), null, TimeSpan.Zero, TimeSpan.FromMinutes(1));
+            return Task.CompletedTask;
+        }
+
+        private async Task Run(object? state)
+        {
+            var jobes = ScanTable();
+
+            foreach (var job in jobes)
+            {
+                var chatId = _userService.GetUser(job.UserId)!.ChatId; // TODO: check for null
+                await _bot.PerformCommand(job.CommandName, [], chatId, DateTime.UtcNow.ToUnixEpoch());
+                job.NextScheduledExecution = job.NextScheduledExecution.AddDays(1);
+                await Task.Delay(100);
+            }
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        public Task StopAsync(CancellationToken cancellationToken)
+        {
+            _timer?.Change(Timeout.Infinite, 0);
+            return Task.CompletedTask;
+        }
+
+        private IEnumerable<Job> ScanTable()
+        {
+            var utcNow = DateTime.UtcNow;
+            var time = new TimeOnly(utcNow.Hour, utcNow.Minute);
+
+            return _dbContext.Jobs.Where(j => utcNow >= j.NextScheduledExecution);
+        }
+    }
+
+    public class JobController : IJobController
+    {
+        private readonly AppDbContext _dbContext;
+
+        public JobController(AppDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task AddJobAsync(long userId, string commandName, DateTime nextScheduledExecution)
+        {
+            await _dbContext.Jobs.AddAsync(new Job()
+            {
+                UserId = userId,
+                CommandName = commandName,
+                NextScheduledExecution = nextScheduledExecution
+            });
+            await _dbContext.SaveChangesAsync();
+        }
+    }
+
+    public class SetTimeCommand : ICommand
+    {
+        private readonly IJobController _jobController;
+        private readonly IUserService _userService;
+        private readonly ICityResolverService _cityResolverService;
+
+        public string Description => throw new NotImplementedException();
+
+        public string Name => "/setTime";
+
+        public SetTimeCommand(IJobController jobController,
+            IUserService userService,
+            ICityResolverService cityResolverService)
+        {
+            _jobController = jobController;
+            _userService = userService;
+            _cityResolverService = cityResolverService;
+        }
+
+        public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
+        {
+            var commandName = "/" + args[0];
+            var time = args[1].Split(":");
+            var hour = int.Parse(time[0]);
+            var minute = int.Parse(time[1]);
+
+            //valid? correct?
+
+            var userCityId = _userService.GetUserByChatId(userInfo.ChatId).DefaultCityId;
+
+            if (userCityId == null)
+            {
+                // TODO
+                throw new NotImplementedException();
+            }
+
+            var city = _cityResolverService.GetCityById(userCityId.Value);
+
+            if (city == null)
+            {
+                // TODO
+                throw new NotImplementedException();
+            }
+
+            var utcOffset = int.Parse(Regex.Match(city.Utc, "(?<=UTC)(\\+|\\-)\\d+").Value);
+
+            var user = _userService.GetUserByChatId(userInfo.ChatId); // TODO: if null
+            var executionTimeUtc = new TimeOnly(hour - utcOffset, minute);
+            var nextScheduledExecution = new DateTime(DateTime.UtcNow.DateOnly(), executionTimeUtc);
+
+            await _jobController.AddJobAsync(user.Id, commandName, nextScheduledExecution);
+
+            return new PlainReply("Успех");
+        }
+    }
+}

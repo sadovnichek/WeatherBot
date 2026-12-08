@@ -1,11 +1,18 @@
-﻿namespace BotInfrastructure
+﻿using BotInfrastructure.Abstractions;
+
+namespace BotInfrastructure
 {
     public class PlainReply : Reply
     {
-        private static readonly PlainReply onError = new("🛠️ Произошла ошибка. Мы уже занимаемся ее исправлением");
+        private static readonly PlainReply _onError;
         private readonly string _text;
 
-        public PlainReply(string? text)
+        static PlainReply()
+        {
+            _onError = new PlainReply("🛠️ Произошла ошибка. Мы уже занимаемся ее исправлением");
+        }
+
+        public PlainReply(string text)
         {
             ArgumentNullException.ThrowIfNull(text);
             _text = text;
@@ -16,6 +23,6 @@
             return _text;
         }
 
-        public static Reply OnError() => onError;
+        public static Reply OnError() => _onError;
     }
 }

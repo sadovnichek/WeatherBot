@@ -1,4 +1,5 @@
 ﻿using BotInfrastructure;
+using BotInfrastructure.Abstractions;
 using WeatherBotDomain.Abstractions;
 using WeatherBotDomain.Entities;
 using WeatherBotDomain.OpenMeteo;

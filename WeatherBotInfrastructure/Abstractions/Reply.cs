@@ -1,4 +1,4 @@
-﻿namespace BotInfrastructure
+﻿namespace BotInfrastructure.Abstractions
 {
     public abstract class Reply : IReply
     {
@@ -6,18 +6,23 @@
 
         public bool HasNext => Next != null;
 
-        public Reply Root { get; private set; }
+        private Reply _root;
+
+        public Reply()
+        {
+            _root = this;
+        }
 
         public abstract string BuildMessage();
 
         public Reply FollowWith(Reply reply)
         {
-            if (Root == null)
-                Root = this;
+            if (_root == null)
+                _root = this;
 
             Next = reply;
-            reply.Root = Root;
-            return Root;
+            reply._root = _root;
+            return _root;
         }
     }
 }

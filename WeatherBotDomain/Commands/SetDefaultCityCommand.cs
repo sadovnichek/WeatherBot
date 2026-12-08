@@ -1,4 +1,5 @@
 ﻿using BotInfrastructure;
+using BotInfrastructure.Abstractions;
 using WeatherBotDomain.Abstractions;
 
 namespace WeatherBotDomain.Commands
@@ -25,14 +26,14 @@ namespace WeatherBotDomain.Commands
             var user = _userService.UpdateUserLastQueryTime(userInfo.ChatId, userInfo.LastMessageTimeUtc);
 
             var cityName = args[0];
-            var result = _cityResolverService.GetCityIdByName(cityName);
-            if (!result.Success)
+            var cityId = _cityResolverService.GetCityIdByName(cityName);
+            if (cityId == null)
                 return new PlainReply("Не удалось определить город");
 
             var chatId = userInfo.ChatId;
             try
             {
-                _userService.UpdateUserDefaultCityId(chatId, result.Value);
+                _userService.UpdateUserDefaultCityId(chatId, cityId.Value);
                 return new PlainReply($"Город {cityName} установлен");
             }
             catch (Exception)

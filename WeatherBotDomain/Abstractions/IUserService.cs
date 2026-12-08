@@ -4,6 +4,8 @@ namespace WeatherBotDomain.Abstractions
 {
     public interface IUserService
     {
+        User? GetUser(long userId);
+
         User GetUserByChatId(long chatId);
 
         User UpdateUserLastQueryTime(long chatId, long lastQueryTime);
@@ -15,8 +17,6 @@ namespace WeatherBotDomain.Abstractions
         bool UserExists(long chatId);
 
         void CreateIfNotExists(long chatId);
-
-        //User CreateOrUpdate(long chatId, long lastQueryTime);
 
         IEnumerable<User> GetAllUsers();
     }
