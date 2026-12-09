@@ -65,10 +65,10 @@ namespace ConsoleUI
             handler.RegisterCommand(app.Services.GetRequiredService<HelpCommand>());
             handler.RegisterCommand(app.Services.GetRequiredService<SetTimeCommand>());
             
-            handler.TryGetCommand("/setTime", out var command);
+            handler.TryGetCommand("/help", out var command);
             var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
 
-            var reply = await command.Execute(userInfo, ["today", "18:10"]); // add the same record?
+            var reply = await command.Execute(userInfo, [""]); // add the same record?
 
             while (reply != null)
             {

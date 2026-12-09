@@ -98,6 +98,7 @@ namespace WeatherBotDomain.Commands
     }
 
     //TODO: /mySchedule command
+    //TODO: /removeSchedule command
 
     public class SetTimeCommand : ICommand
     {

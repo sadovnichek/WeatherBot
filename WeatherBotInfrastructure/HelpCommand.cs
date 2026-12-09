@@ -2,17 +2,17 @@
 
 namespace BotInfrastructure
 {
-    public class HelpCommand : IHelpCommand
+    public class HelpCommand : ICommand
     {
-        private readonly IEnumerable<ICommand> _commands;
+        private readonly ICommandHandler _commandHandler;
 
         public string Description => "вывести список команд";
 
         public string Name => "/help";
 
-        public HelpCommand(IEnumerable<ICommand> commands)
+        public HelpCommand(ICommandHandler commandHandler)
         {
-            _commands = commands;
+            _commandHandler = commandHandler;
         }
 
         public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
@@ -23,7 +23,7 @@ namespace BotInfrastructure
         private string GetHelp()
         {
             return string.Join("\n",
-                _commands.Select(c => $"{c.Name} {c.Description}"));
+                _commandHandler.GetAllCommands().Select(c => $"{c.Name} {c.Description}"));
         }
     }
 }
