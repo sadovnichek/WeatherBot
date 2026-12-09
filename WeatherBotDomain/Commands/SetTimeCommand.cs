@@ -3,6 +3,7 @@ using BotInfrastructure.Abstractions;
 using BotInfrastructure.Database;
 using BotInfrastructure.Extensions;
 using Microsoft.Extensions.Hosting;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WeatherBotDomain.Abstractions;
@@ -106,6 +107,7 @@ namespace WeatherBotDomain.Commands
         private readonly IUserService _userService;
         private readonly ICityResolverService _cityResolverService;
         private readonly ICommandHandler _commandHandler;
+        private HashSet<string> _executableCommands;
 
         public string Description => "установить время выполнения команды";
 
@@ -120,6 +122,11 @@ namespace WeatherBotDomain.Commands
             _userService = userService;
             _cityResolverService = cityResolverService;
             _commandHandler = commandHandler;
+
+            _executableCommands = _commandHandler.GetAllCommands()
+                .Where(c => c.GetType().GetCustomAttribute<ExecutableAttribute>() != null)
+                .Select(x => x.Name)
+                .ToHashSet();
         }
 
         public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
@@ -131,9 +138,15 @@ namespace WeatherBotDomain.Commands
 
             //valid? correct?
             if (!_commandHandler.TryGetCommand(commandName, out var commandHandler))
-                return new PlainReply($"Команды {commandName} не существует");
-            if (commandHandler.GetType().GetCustomAttribute<ExecutableAttribute>() == null)
-                return new PlainReply($"Команда {commandName} не может быть исполнена");
+            {
+                return new PlainReply($"Команды {commandName} не существует")
+                    .FollowWith(new PlainReply("Используйте команду /help"));
+            }
+            if (!_executableCommands.Contains(commandHandler.Name))
+            {
+                return new PlainReply($"Команда {commandName} не может быть исполнена")
+                    .FollowWith(new PlainReply($"Список исполнимых команд:\n{string.Join("\n", _executableCommands)}"));
+            }
 
             var userCityId = _userService.GetUserByChatId(userInfo.ChatId).DefaultCityId;
 

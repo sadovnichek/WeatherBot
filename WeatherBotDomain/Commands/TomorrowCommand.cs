@@ -19,7 +19,7 @@ namespace WeatherBotDomain.Commands
 
         }
 
-        public override string Description => "Погода, температура и осадки на завтра";
+        public override string Description => "погода, температура и осадки на завтра";
 
         public override string Name => "/tomorrow";
 

@@ -15,7 +15,7 @@ namespace WeatherBotDomain.Commands
         private readonly ICoordinateResolver _coordinateResolver;
         private readonly IUserService _userService;
 
-        public string Description => "Время заката и рассвета сегодня";
+        public string Description => "время заката и рассвета сегодня";
 
         public string Name => "/daytime";
 

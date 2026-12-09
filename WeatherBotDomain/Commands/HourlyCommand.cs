@@ -16,7 +16,7 @@ namespace WeatherBotDomain.Commands
         private readonly ICoordinateResolver _coordinateResolver;
         private readonly IUserService _userService;
 
-        public string Description => "Погода и температура на каждый час сегодня";
+        public string Description => "погода и температура на каждый час сегодня";
 
         public string Name => "/hourly";
 
