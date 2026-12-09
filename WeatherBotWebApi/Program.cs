@@ -26,8 +26,8 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                 .AddSingleton<ICommand, DaytimeCommand>()
                 .AddSingleton<ICommand, WeeklyCommand>()
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
-                .AddSingleton<ICommand, SetTimeCommand>()
-                .AddSingleton<IHelpCommand, HelpCommand>()
+                .AddSingleton<SetTimeCommand>()
+                .AddSingleton<HelpCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
@@ -58,6 +58,11 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                 .AddHostedService<JobRunner>();
 
 var app = builder.Build();
+
+//handler config
+var handler = app.Services.GetRequiredService<ICommandHandler>();
+handler.RegisterCommand(app.Services.GetRequiredService<HelpCommand>());
+handler.RegisterCommand(app.Services.GetRequiredService<SetTimeCommand>());
 
 //auto migration
 await using (var scope = app.Services.CreateAsyncScope())

@@ -3,11 +3,17 @@ using BotInfrastructure.Abstractions;
 using BotInfrastructure.Database;
 using BotInfrastructure.Extensions;
 using Microsoft.Extensions.Hosting;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using WeatherBotDomain.Abstractions;
 
 namespace WeatherBotDomain.Commands
 {
+    public class ExecutableAttribute : Attribute
+    {
+
+    }
+
     public interface IJobController
     {
         Task AddJobAsync(long userId, string commandName, DateTime nextScheduledExecution);
@@ -91,11 +97,14 @@ namespace WeatherBotDomain.Commands
         }
     }
 
+    //TODO: /mySchedule command
+
     public class SetTimeCommand : ICommand
     {
         private readonly IJobController _jobController;
         private readonly IUserService _userService;
         private readonly ICityResolverService _cityResolverService;
+        private readonly ICommandHandler _commandHandler;
 
         public string Description => "установить время выполнения команды";
 
@@ -103,11 +112,13 @@ namespace WeatherBotDomain.Commands
 
         public SetTimeCommand(IJobController jobController,
             IUserService userService,
-            ICityResolverService cityResolverService)
+            ICityResolverService cityResolverService,
+            ICommandHandler commandHandler)
         {
             _jobController = jobController;
             _userService = userService;
             _cityResolverService = cityResolverService;
+            _commandHandler = commandHandler;
         }
 
         public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
@@ -118,6 +129,10 @@ namespace WeatherBotDomain.Commands
             var minute = int.Parse(time[1]);
 
             //valid? correct?
+            if (!_commandHandler.TryGetCommand(commandName, out var commandHandler))
+                return new PlainReply($"Команды {commandName} не существует");
+            if (commandHandler.GetType().GetCustomAttribute<ExecutableAttribute>() == null)
+                return new PlainReply($"Команда {commandName} не может быть исполнена");
 
             var userCityId = _userService.GetUserByChatId(userInfo.ChatId).DefaultCityId;
 
@@ -146,7 +161,7 @@ namespace WeatherBotDomain.Commands
 
             await _jobController.AddJobAsync(user.Id, commandName, nextScheduledExecution);
 
-            return new PlainReply($"Расписание выполнения команды {commandName} успешно установлено");
+            return new PlainReply($"Время выполнения команды {commandName} успешно установлено");
         }
     }
 }

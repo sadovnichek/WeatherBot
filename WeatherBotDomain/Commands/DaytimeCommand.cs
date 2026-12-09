@@ -7,6 +7,7 @@ using WeatherBotDomain.Replies;
 
 namespace WeatherBotDomain.Commands
 {
+    [Executable]
     public class DaytimeCommand : ICommand
     {
         private readonly IWeatherApiController _controller;

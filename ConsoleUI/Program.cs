@@ -35,8 +35,8 @@ namespace ConsoleUI
                 .AddSingleton<ICommand, DaytimeCommand>()
                 .AddSingleton<ICommand, WeeklyCommand>()
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
-                .AddSingleton<ICommand, SetTimeCommand>()
-                .AddSingleton<IHelpCommand, HelpCommand>()
+                .AddSingleton<SetTimeCommand>()
+                .AddSingleton<HelpCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
@@ -61,18 +61,15 @@ namespace ConsoleUI
                 .BuildServiceProvider();
 
             var app = builder.Build();
-            
-
-            var bot = app.Services.GetRequiredService<DummyBot>();
-
             var handler = app.Services.GetRequiredService<ICommandHandler>();
-            handler.TryGetCommand("/help", out var command);
+            handler.RegisterCommand(app.Services.GetRequiredService<HelpCommand>());
+            handler.RegisterCommand(app.Services.GetRequiredService<SetTimeCommand>());
+            
+            handler.TryGetCommand("/setTime", out var command);
             var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
 
-            var reply = await command.Execute(userInfo, [/*"today", "21:05"*/]); // add the same record?
-            // setTime today args? 7:30
-            // setTime tomorrow 19:30
-            // setTime weekly 19:30
+            var reply = await command.Execute(userInfo, ["today", "18:10"]); // add the same record?
+
             while (reply != null)
             {
                 var text = reply.BuildMessage();

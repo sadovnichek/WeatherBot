@@ -9,6 +9,7 @@ using WeatherBotDomain.Services;
 
 namespace WeatherBotDomain.Commands
 {
+    [Executable]
     public class WeeklyCommand : ICommand
     {
         private readonly IWeatherApiClient _client;

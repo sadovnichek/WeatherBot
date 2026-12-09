@@ -5,6 +5,7 @@ using WeatherBotDomain.Services;
 
 namespace WeatherBotDomain.Commands
 {
+    [Executable]
     public class TomorrowCommand : WeatherCommand
     {
         public TomorrowCommand(IWeatherApiController controller,

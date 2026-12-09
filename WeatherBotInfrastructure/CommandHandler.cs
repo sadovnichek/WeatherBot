@@ -4,17 +4,16 @@ namespace BotInfrastructure
 {
     public class CommandHandler : ICommandHandler
     {
-        private Dictionary<string, ICommand> _commands;
+        private Dictionary<string, ICommand> _commands = new();
 
         public CommandHandler(IEnumerable<ICommand> commands)
         {
             _commands = commands.ToDictionary(c => c.Name, c => c);
         }
 
-        public CommandHandler(IEnumerable<ICommand> commands,
-            IHelpCommand helpCommand) : this(commands)
+        public void RegisterCommand(ICommand command)
         {
-            _commands.Add(helpCommand.Name, helpCommand);
+            _commands.TryAdd(command.Name, command);
         }
 
         public bool TryGetCommand(string name, out ICommand command)
