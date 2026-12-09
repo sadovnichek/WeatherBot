@@ -97,7 +97,7 @@ namespace WeatherBotDomain.Commands
         private readonly IUserService _userService;
         private readonly ICityResolverService _cityResolverService;
 
-        public string Description => throw new NotImplementedException();
+        public string Description => "установить время выполнения команды";
 
         public string Name => "/setTime";
 
@@ -139,11 +139,14 @@ namespace WeatherBotDomain.Commands
 
             var user = _userService.GetUserByChatId(userInfo.ChatId); // TODO: if null
             var executionTimeUtc = new TimeOnly(hour - utcOffset, minute);
-            var nextScheduledExecution = new DateTime(DateTime.UtcNow.DateOnly(), executionTimeUtc);
+
+            var nextScheduledExecution = (executionTimeUtc < DateTime.UtcNow.TimeOnly())
+                ? new DateTime(DateTime.UtcNow.AddDays(1).DateOnly(), executionTimeUtc) // if already in the past
+                : new DateTime(DateTime.UtcNow.DateOnly(), executionTimeUtc); // if in the future
 
             await _jobController.AddJobAsync(user.Id, commandName, nextScheduledExecution);
 
-            return new PlainReply("Успех");
+            return new PlainReply($"Расписание выполнения команды {commandName} успешно установлено");
         }
     }
 }
