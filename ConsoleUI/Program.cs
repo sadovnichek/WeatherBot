@@ -68,7 +68,7 @@ namespace ConsoleUI
             handler.TryGetCommand("/setTime", out var command);
             var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
 
-            var reply = await command.Execute(userInfo, ["start", "00:00"]); // add the same record?
+            var reply = await command.Execute(userInfo, ["today", "27:63:147"]); // add the same record?
 
             while (reply != null)
             {

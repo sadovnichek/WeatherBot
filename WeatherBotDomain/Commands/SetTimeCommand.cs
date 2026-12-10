@@ -3,7 +3,6 @@ using BotInfrastructure.Abstractions;
 using BotInfrastructure.Database;
 using BotInfrastructure.Extensions;
 using Microsoft.Extensions.Hosting;
-using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WeatherBotDomain.Abstractions;
@@ -109,6 +108,8 @@ namespace WeatherBotDomain.Commands
         private readonly ICommandHandler _commandHandler;
         private HashSet<string> _executableCommands;
 
+        private static PlainReply _usageExample = new PlainReply("Пример вызова команды: /setTime today 8:00");
+
         public string Description => "установить время выполнения команды";
 
         public string Name => "/setTime";
@@ -131,12 +132,15 @@ namespace WeatherBotDomain.Commands
 
         public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
         {
+            _userService.CreateIfNotExists(userInfo.ChatId);
+            var user = _userService.UpdateUserLastQueryTime(userInfo.ChatId, userInfo.LastMessageTimeUtc);
+
+            if (args.Length != 2)
+                return _usageExample;
+
             var commandName = "/" + args[0];
             var time = args[1].Split(":");
-            var hour = int.Parse(time[0]);
-            var minute = int.Parse(time[1]);
 
-            //valid? correct?
             if (!_commandHandler.TryGetCommand(commandName, out var commandHandler))
             {
                 return new PlainReply($"Команды {commandName} не существует")
@@ -146,6 +150,15 @@ namespace WeatherBotDomain.Commands
             {
                 return new PlainReply($"Команда {commandName} не может быть исполнена")
                     .FollowWith(new PlainReply($"Список исполнимых команд:\n{string.Join("\n", _executableCommands)}"));
+            }
+
+            if (time.Length != 2 || !int.TryParse(time[0], out var hour) || !int.TryParse(time[1], out var minute))
+            {
+                return _usageExample;
+            }
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59)
+            {
+                return _usageExample;
             }
 
             var userCityId = _userService.GetUserByChatId(userInfo.ChatId).DefaultCityId;
@@ -166,7 +179,6 @@ namespace WeatherBotDomain.Commands
 
             var utcOffset = int.Parse(Regex.Match(city.Utc, "(?<=UTC)(\\+|\\-)\\d+").Value);
 
-            var user = _userService.GetUserByChatId(userInfo.ChatId); // TODO: if null
             var executionTimeUtc = new TimeOnly(hour - utcOffset, minute);
 
             var nextScheduledExecution = (executionTimeUtc < DateTime.UtcNow.TimeOnly())
