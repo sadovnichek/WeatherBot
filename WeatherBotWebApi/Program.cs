@@ -28,6 +28,7 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
                 .AddSingleton<SetTimeCommand>()
                 .AddSingleton<HelpCommand>()
+                .AddSingleton<RemoveTimeCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
@@ -63,6 +64,7 @@ var app = builder.Build();
 var handler = app.Services.GetRequiredService<ICommandHandler>();
 handler.RegisterCommand(app.Services.GetRequiredService<HelpCommand>());
 handler.RegisterCommand(app.Services.GetRequiredService<SetTimeCommand>());
+handler.RegisterCommand(app.Services.GetRequiredService<RemoveTimeCommand>());
 
 //auto migration
 await using (var scope = app.Services.CreateAsyncScope())
