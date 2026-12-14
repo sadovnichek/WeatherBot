@@ -37,6 +37,7 @@ namespace ConsoleUI
                 .AddSingleton<ICommand, SetDefaultCityCommand>()
                 .AddSingleton<SetTimeCommand>()
                 .AddSingleton<HelpCommand>()
+                .AddSingleton<RemoveTimeCommand>()
                 .AddSingleton<ICommandHandler, CommandHandler>()
                 .AddSingleton<IUserService, UserService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
@@ -64,11 +65,12 @@ namespace ConsoleUI
             var handler = app.Services.GetRequiredService<ICommandHandler>();
             handler.RegisterCommand(app.Services.GetRequiredService<HelpCommand>());
             handler.RegisterCommand(app.Services.GetRequiredService<SetTimeCommand>());
+            handler.RegisterCommand(app.Services.GetRequiredService<RemoveTimeCommand>());
             
-            handler.TryGetCommand("/setTime", out var command);
+            handler.TryGetCommand("/removeTime", out var command);
             var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
 
-            var reply = await command.Execute(userInfo, ["today", "27:63:147"]); // add the same record?
+            var reply = await command.Execute(userInfo, ["tomorrow"]); // add the same record with different time?
 
             while (reply != null)
             {
