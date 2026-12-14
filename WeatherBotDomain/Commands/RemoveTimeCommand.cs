@@ -9,7 +9,9 @@ namespace WeatherBotDomain.Commands
         private readonly IJobController _jobController;
         private readonly IUserService _userService;
 
-        public string Description => "";
+        private static PlainReply _onError = new PlainReply($"Пример вызова команды:\n/removeTime today");
+
+        public string Description => "убрать время выполения команды";
 
         public string Name => "/removeTime";
 
@@ -26,14 +28,14 @@ namespace WeatherBotDomain.Commands
             var user = _userService.UpdateUserLastQueryTime(userInfo.ChatId, userInfo.LastMessageTimeUtc);
 
             if (args.Length != 1)
-                return new PlainReply($"Пример использования команды:\n{Name} today");
+                return _onError;
 
             var commandName = "/" + args[0];
 
             var isSuccess = await _jobController.TryDeleteJobAsync(user.Id, commandName);
 
             if (!isSuccess)
-                return new PlainReply("Попробуйте еще раз");
+                return new PlainReply($"Команда {commandName} не найдена");
 
             return new PlainReply($"Время выполнения команды {commandName} успешно удалено");
         }

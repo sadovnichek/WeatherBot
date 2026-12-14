@@ -138,9 +138,9 @@ namespace WeatherBotDomain.Commands
         private readonly ICommandHandler _commandHandler;
         private HashSet<string> _executableCommands;
 
-        private static PlainReply _usageExample = new PlainReply("Пример вызова команды: /setTime today 8:00");
+        private static PlainReply _usageExample = new PlainReply("Пример вызова команды:\n/setTime today 8:00");
 
-        public string Description => "установить время выполнения команды";
+        public string Description => "установить время выполнения команды на каждый день";
 
         public string Name => "/setTime";
 
