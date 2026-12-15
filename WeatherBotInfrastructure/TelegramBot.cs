@@ -37,12 +37,6 @@ namespace BotInfrastructure
                     var messageTime = update.Message.Date.ToUnixEpoch();
 
                     await PerformCommand(command, args, chatId, messageTime);
-
-                    _logger.LogDebug("Username:{username}\nName:{name}\nRequest:{request}\nTime UTC:{time}\n",
-                        update.Message.Chat.Username,
-                        update.Message.Chat.FirstName,
-                        update.Message.Text,
-                        DateTime.UtcNow);
                 }
             }
             catch (Exception ex)
@@ -52,7 +46,11 @@ namespace BotInfrastructure
                     ex.StackTrace);
 
                 if (update != null && update.Message != null)
+                {
+                    if (update.Message.Text != null)
+                        _logger.LogError("On message: {message}", update.Message.Text);
                     await SendMessage(update.Message.Chat.Id, PlainReply.OnError().BuildMessage());
+                }
             }
         }
 

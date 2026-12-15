@@ -60,7 +60,9 @@ namespace WeatherBotDomain.Commands
             var dto = _controller.TryProcessApiResponse(json);
 
             if (dto is null)
-                return PlainReply.OnError();
+            {
+                throw new ArgumentNullException("Failed to process api response");
+            }
 
             return ProcessResponse(dto, needToGreeting)
                 .FollowWith(GetPrecipitationForecast(dto));

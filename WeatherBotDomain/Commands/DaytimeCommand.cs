@@ -50,7 +50,9 @@ namespace WeatherBotDomain.Commands
             var dto = _controller.TryProcessApiResponse(json);
 
             if (dto is null)
-                return PlainReply.OnError();
+            {
+                throw new ArgumentNullException("Failed to process api response");
+            }
 
             var segment = new TimeSegment(dto.Sunrise, dto.Sunset);
 
