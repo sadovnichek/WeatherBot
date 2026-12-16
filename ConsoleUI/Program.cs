@@ -43,7 +43,6 @@ namespace ConsoleUI
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
                 .AddSingleton<IJobController, JobController>()
                 .AddSingleton<IBot, DummyBot>()
-                .AddSingleton<DummyBot>()
                 .AddLogging(builder => builder.AddConsole())
                 .AddSingleton(s =>
                 {
@@ -70,7 +69,7 @@ namespace ConsoleUI
             handler.TryGetCommand("/removeTime", out var command);
             var userInfo = new UserInfo() { ChatId = 0, LastMessageTimeUtc = DateTime.UtcNow.ToUnixEpoch() };
 
-            var reply = await command.Execute(userInfo, ["tomorrow"]); // add the same record with different time?
+            var reply = await command.ExecuteAsync(userInfo, ["tomorrow"]); // add the same record with different time?
 
             while (reply != null)
             {

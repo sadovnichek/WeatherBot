@@ -1,6 +1,7 @@
 ﻿using BotInfrastructure.Abstractions;
 using System.Text;
 using WeatherBotDomain.Entities;
+using WeatherBotDomain.Utils;
 
 namespace WeatherBotDomain.Replies
 {

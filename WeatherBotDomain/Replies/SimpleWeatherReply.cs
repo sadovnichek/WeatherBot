@@ -1,4 +1,4 @@
-﻿using WeatherBotDomain.Entities;
+﻿using WeatherBotDomain.Utils;
 
 namespace WeatherBotDomain.Replies
 {

@@ -37,7 +37,7 @@ namespace WeatherBotDomain.Commands
             _userService = userService;
         }
 
-        public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
+        public async Task<Reply?> ExecuteAsync(UserInfo userInfo, string[] args)
         {
             _userService.CreateIfNotExists(userInfo.ChatId);
             var lastQueryTime = _userService.GetUserByChatId(userInfo.ChatId).LastQueryTime;

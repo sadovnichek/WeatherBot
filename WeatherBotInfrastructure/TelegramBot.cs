@@ -2,10 +2,18 @@
 using BotInfrastructure.Extensions;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
-using Telegram.Bot.Types;
 
 namespace BotInfrastructure
 {
+    public class UpdateInfo
+    {
+        public required string Text { get; init; }
+
+        public required long ChatId { get; init; }
+
+        public required DateTime Date { get; init; }
+    }
+
     public class TelegramBot : IBot
     {
         private readonly TelegramBotClient _bot;
@@ -21,23 +29,17 @@ namespace BotInfrastructure
             _logger = logger;
         }
 
-        public async Task ReceiveAsync(Update update)
+        public async Task ReceiveAsync(UpdateInfo updateInfo)
         {
             try
             {
-                if (update != null 
-                    && update.Message != null 
-                    && update.Message.Text != null
-                    && update.Message.Chat != null)
-                {
-                    var messageTextTokens = update.Message.Text.Trim().Split();
-                    var command = messageTextTokens[0];
-                    var args = messageTextTokens.Skip(1).ToArray();
-                    var chatId = update.Message.Chat.Id;
-                    var messageTime = update.Message.Date.ToUnixEpoch();
+                var messageTextTokens = updateInfo.Text.Split();
+                var command = messageTextTokens[0];
+                var args = messageTextTokens.Skip(1).ToArray();
+                var chatId = updateInfo.ChatId;
+                var messageTime = updateInfo.Date.ToUnixEpoch();
 
-                    await PerformCommand(command, args, chatId, messageTime);
-                }
+                await PerformCommandAsync(command, args, chatId, messageTime);
             }
             catch (Exception ex)
             {
@@ -45,20 +47,16 @@ namespace BotInfrastructure
                     ex.Message,
                     ex.StackTrace);
 
-                if (update != null && update.Message != null)
-                {
-                    if (update.Message.Text != null)
-                        _logger.LogError("On message: {message}", update.Message.Text);
-                    await SendMessage(update.Message.Chat.Id, PlainReply.OnError().BuildMessage());
-                }
+                _logger.LogError("On message: {message}", updateInfo.Text);
+                await SendMessageAsync(updateInfo.ChatId, PlainReply.OnError().BuildMessage());
             }
         }
 
-        public async Task PerformCommand(string command, string[] args, long chatId, long messageTime)
+        public async Task PerformCommandAsync(string command, string[] args, long chatId, long messageTime)
         {
             if (!_commandHandler.TryGetCommand(command, out var instance))
             {
-                await SendMessage(chatId, "Неизвестная команда");
+                await SendMessageAsync(chatId, "Неизвестная команда");
                 return;
             }
 
@@ -68,17 +66,17 @@ namespace BotInfrastructure
                 LastMessageTimeUtc = messageTime
             };
 
-            var reply = await instance.Execute(userInfo, args);
+            var reply = await instance.ExecuteAsync(userInfo, args);
 
             while (reply != null)
             {
                 var text = reply.BuildMessage();
-                await SendMessage(chatId, text);
+                await SendMessageAsync(chatId, text);
                 reply = reply.Next;
             }
         }
 
-        private async Task SendMessage(long chatId, string message)
+        private async Task SendMessageAsync(long chatId, string message)
         {
             await _bot.SendMessage(chatId,
                     message,

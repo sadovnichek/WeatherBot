@@ -15,7 +15,7 @@ namespace BotInfrastructure
             _commandHandler = commandHandler;
         }
 
-        public async Task<Reply?> Execute(UserInfo userInfo, string[] args)
+        public async Task<Reply?> ExecuteAsync(UserInfo userInfo, string[] args)
         {
             return await Task.Run(() => new PlainReply(GetHelp()));
         }

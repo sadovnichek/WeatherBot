@@ -2,6 +2,8 @@
 {
     public interface IBot
     {
-        Task PerformCommand(string command, string[] args, long chatId, long messageTime);
+        Task ReceiveAsync(UpdateInfo updateInfo);
+
+        Task PerformCommandAsync(string command, string[] args, long chatId, long messageTime);
     }
 }

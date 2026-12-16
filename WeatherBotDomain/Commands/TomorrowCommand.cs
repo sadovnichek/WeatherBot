@@ -2,6 +2,7 @@
 using WeatherBotDomain.Abstractions;
 using WeatherBotDomain.Entities;
 using WeatherBotDomain.Services;
+using WeatherBotDomain.Utils;
 
 namespace WeatherBotDomain.Commands
 {

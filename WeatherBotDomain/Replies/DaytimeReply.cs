@@ -5,8 +5,8 @@ namespace WeatherBotDomain.Replies
 {
     public class DaytimeReply(TimeSegment TimeSegment) : Reply
     {
-        private readonly string sunriseEmoji = "☀️";
-        private readonly string sunsetEmoji = "🌙";
+        private static readonly string sunriseEmoji = "☀️";
+        private static readonly string sunsetEmoji = "🌙";
 
         public override string BuildMessage()
         {

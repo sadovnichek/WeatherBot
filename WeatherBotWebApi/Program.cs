@@ -34,7 +34,6 @@ builder.Services.AddSingleton<IWeatherService, WeatherService>()
                 .AddSingleton<ICoordinateResolver, CoordinateResolver>()
                 .AddSingleton<IJobController, JobController>()
                 .AddSingleton<IBot, TelegramBot>()
-                .AddSingleton<TelegramBot>()
                 .AddSingleton(new BotToken(builder.Configuration["Bot:Token"]))
                 .AddLogging(builder => builder.AddConsole())
                 .AddSingleton(s =>
@@ -75,11 +74,21 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.UseForwardedHeaders();
 
-var bot = app.Services.GetRequiredService<TelegramBot>();
+var bot = app.Services.GetRequiredService<IBot>();
 
 app.MapPost("/webhook", async (Update u) =>
     {
-       await bot.ReceiveAsync(u);
+        if (u.Message != null
+            && u.Message.Text != null)
+        {
+            var updateInfo = new UpdateInfo()
+            {
+                Text = u.Message.Text,
+                ChatId = u.Message.Chat.Id,
+                Date = u.Message.Date
+            };
+            await bot.ReceiveAsync(updateInfo);
+        }
     }
 );
 

@@ -17,7 +17,7 @@ namespace WeatherBotDomain.Commands
             _userService = userService;
         }
 
-        public Task<Reply?> Execute(UserInfo userInfo, string[] args)
+        public Task<Reply?> ExecuteAsync(UserInfo userInfo, string[] args)
         {
             _userService.CreateIfNotExists(userInfo.ChatId);
             _userService.UpdateUserLastQueryTime(userInfo.ChatId, userInfo.LastMessageTimeUtc);
@@ -25,7 +25,7 @@ namespace WeatherBotDomain.Commands
             return Task.FromResult<Reply?>(new PlainReply("""
                 Добро пожаловать в WeatherBot! 
                 Бот умеет давать прогноз погоды, температуру воздуха и информацию об осадках на сегодня/завтра.
-                Достаточно ввести команды /today или /tomorrow.
+                Достаточно ввести команды /today или /tomorrow и название города.
                 Больше команд доступны в /help
                 """));
         }

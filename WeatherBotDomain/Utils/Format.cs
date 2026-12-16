@@ -1,4 +1,4 @@
-﻿namespace WeatherBotDomain.Entities
+﻿namespace WeatherBotDomain.Utils
 {
     public static class Format
     {
